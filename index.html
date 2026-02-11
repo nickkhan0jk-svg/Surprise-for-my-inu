@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Inu ❤️</title>
+    <style>
+        body {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; background: #fff0f3;
+            font-family: 'Poppins', sans-serif; overflow: hidden; text-align: center;
+        }
+
+        /* Entry Overlay */
+        #entry-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #ff4b6e; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center;
+            z-index: 9999; color: white; cursor: pointer;
+        }
+
+        .container {
+            background: white; padding: 25px; border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 85%; max-width: 350px;
+            display: none; position: relative; z-index: 10;
+        }
+
+        #display-media {
+            width: 100%; height: 200px; border-radius: 15px; 
+            object-fit: contain; border: 3px solid #ff4b6e; margin-bottom: 15px;
+        }
+
+        h1 { color: #ff4b6e; font-size: 1.3rem; margin: 10px 0; min-height: 40px; }
+        
+        .buttons-div { 
+            display: flex; justify-content: center; align-items: center; 
+            gap: 20px; margin-top: 20px; height: 100px;
+        }
+
+        button {
+            padding: 12px 25px; font-size: 1rem; cursor: pointer; border: none;
+            border-radius: 50px; font-weight: bold; transition: 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #yesBtn { background-color: #ff4b6e; color: white; position: relative; z-index: 20; }
+        
+        #noBtn { 
+            background-color: #9e9e9e; color: white; 
+            position: absolute; z-index: 100;
+        }
+
+        .mySlides {
+            width: 100%; height: 280px; border-radius: 15px;
+            object-fit: contain; border: 3px solid #ff4b6e; display: none;
+        }
+
+        #typewriter { font-size: 1.1rem; color: #d32f2f; margin-top: 15px; font-weight: 500; }
+
+        .heart { position: absolute; color: #ff4b6e; animation: moveHearts 3s linear infinite; top: 100vh; pointer-events: none;}
+        @keyframes moveHearts { to { transform: translateY(-110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <audio id="loveSong" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="entry-overlay" onclick="startApp()">
+        <div style="font-size: 60px;">💌</div>
+        <h2>Tap to Open, Inu!</h2>
+    </div>
+
+    <div id="questionBox" class="container">
+        <img src="initial-photo.jpg" id="display-media">
+        <h1 id="questionText">Will you be my forever, MY INU? ❤️</h1>
+        <div class="buttons-div">
+            <button id="yesBtn" onclick="showLove()">Yes</button>
+            <button id="noBtn" onmouseover="moveNo()" onclick="moveNo()" ontouchstart="moveNo()">No</button>
+        </div>
+    </div>
+
+    <div id="celebration-slideshow" class="container">
+        <div id="slides-wrapper">
+            <img src="photo1.jpg" class="mySlides">
+            <img src="photo2.jpg" class="mySlides">
+            <img src="photo3.jpg" class="mySlides">
+            <img src="photo4.jpg" class="mySlides">
+            <img src="photo5.jpg" class="mySlides">
+            <img src="photo6.jpg" class="mySlides">
+        </div>
+        <p id="slide-text" style="color:#ff4b6e; font-size:0.9rem; margin-top:15px; font-weight:bold;">
+            i know its not the same as us but still its u and me, i tried my best 🥺
+        </p>
+    </div>
+
+    <div id="final-message-box" class="container">
+        <h1>I Love You! 🥰</h1>
+        <div id="typewriter"></div>
+    </div>
+
+    <script>
+        let noAttempts = 0;
+        let scale = 1;
+
+        const cryingGifs = [
+            "https://media.giphy.com/media/7SF5scGB2AFrO/giphy.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/T_78Vq77f7kAAAAM/crying-cat.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/vHqVatOa6V4AAAAM/cat-crying-sad-cat.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/p_rY_6lO_p0AAAAM/crying-baby.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/mU_V7UfL9_oAAAAM/cat-cry.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/U16O9t_7_00AAAAM/sad-panda.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/On78f_p977QAAAAM/sad-cat-crying.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/7f7z0W0S6mAAAAAM/sad-face.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/0v_fVnE0v3IAAAAM/cat-crying.gif",
+            "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3/u_pWIdhE_7UAAAAM/cat-crying-meme.gif"
+        ];
+
+        const emotionalLines = [
+            "Please baby 🥺", "Nahi na baby... 😭", "Aise mat karo Inu 💔",
+            "Ek baar soch lo... 😢", "Dil tod dogi kya? 🥀", "Maat jao na door 🥺",
+            "Sirf ek 'Yes' chahiye 🧸", "Itna gussa? 😔", "Please maan jao... 🌹", "Last chance baby! 😤"
+        ];
+
+        function startApp() {
+            document.getElementById('entry-overlay').style.display = 'none';
+            document.getElementById('questionBox').style.display = 'block';
+            document.getElementById('loveSong').play().catch(() => {});
+            
+            // Initial positioning for No button so it's not on top of Yes
+            let noBtn = document.getElementById('noBtn');
+            noBtn.style.left = '60%';
+        }
+
+        function moveNo() {
+            if (noAttempts >= 10) {
+                document.getElementById('noBtn').style.display = 'none';
+                document.getElementById('questionText').innerHTML = "Ab tumhare paas aur koi option nahi hai! 😤❤️";
+                scale = 2.5;
+                document.getElementById('yesBtn').style.transform = `scale(${scale})`;
+                return;
+            }
+
+            // Change Photo to GIF and update Text
+            document.getElementById('display-media').src = cryingGifs[noAttempts];
+            document.getElementById('questionText').innerHTML = emotionalLines[noAttempts];
+
+            // Move button
+            let x = Math.random() * (window.innerWidth - 100);
+            let y = Math.random() * (window.innerHeight - 100);
+            
+            let btn = document.getElementById('noBtn');
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+
+            noAttempts++;
+            scale += 0.2;
+            document.getElementById('yesBtn').style.transform = `scale(${scale})`;
+        }
+
+        function showLove() {
+            document.getElementById('questionBox').style.display = 'none';
+            document.getElementById('celebration-slideshow').style.display = 'block';
+            setInterval(createHeart, 300);
+            startSlideshow();
+        }
+
+        let slideIndex = 0;
+        function startSlideshow() {
+            let slides = document.getElementsByClassName("mySlides");
+            for (let i = 0; i < slides.length; i++) slides[i].style.display = "none";
+            slideIndex++;
+            if (slideIndex > slides.length) {
+                document.getElementById('celebration-slideshow').style.display = 'none';
+                document.getElementById('final-message-box').style.display = 'block';
+                startTypewriter();
+                return;
+            }
+            slides[slideIndex-1].style.display = "block";
+            setTimeout(startSlideshow, 3000);
+        }
+
+        const message = "Everyone calls it heartbeat, but I know my heart whispers your name everytime... ❤️";
+        let textIndex = 0;
+        function startTypewriter() {
+            if (textIndex < message.length) {
+                document.getElementById("typewriter").innerHTML += message.charAt(textIndex);
+                textIndex++;
+                setTimeout(startTypewriter, 70);
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+    </script>
+</body>
+</html>
